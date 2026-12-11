@@ -11,9 +11,8 @@ const H = 630;
 const SANS = '"Inter", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const MONO = 'ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Consolas, monospace';
 
-// Public home of the game: the link in shared posts and on the results page.
+// Public home of the game: the link in shared posts.
 export const GAME_URL = 'https://hackacharger.wilcovanbeijnum.nl/';
-export const GAME_HOST = new URL(GAME_URL).host;
 
 function results(s) {
   const mode = getMode(s);

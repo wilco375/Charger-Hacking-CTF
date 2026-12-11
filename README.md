@@ -51,8 +51,13 @@ chatbot model); Firefox and Safari work with the offline chatbot fallback.
 
 The public copy runs at <https://hackacharger.wilcovanbeijnum.nl>: a static `nginx:alpine`
 container behind Caddy (automatic HTTPS). Only the files the game needs are deployed:
-`index.html`, `css/`, `js/` and `assets/`. The results page and the share links point to this URL
+`index.html`, `robots.txt`, `sitemap.xml`, `css/`, `js/` and `assets/`. The share links on the results page point to this URL
 (`GAME_URL` in [js/ui/shareCard.js](js/ui/shareCard.js)).
+
+`index.html` carries the search and social-media metadata (description, canonical URL, Open Graph,
+X/Twitter card and schema.org JSON-LD) with absolute URLs to this domain; change them, together
+with `robots.txt`, `sitemap.xml` and `GAME_URL`, when you host the game elsewhere. The preview image
+`assets/og-image.jpg` (1200×630) is rendered from [tools/og-image.html](tools/og-image.html).
 
 ### Publishing on GitHub Pages
 

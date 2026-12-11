@@ -308,7 +308,6 @@ export default {
   'end.realism': 'Everything in this game is fictional and simplified. Only test systems you are authorised to test.',
   'end.close': 'Close',
   'end.again': 'Play again',
-  'end.link': 'Challenge your colleagues at',
   'end.share': 'Share result',
   'share.title': 'Share your result',
   'share.subtitle': 'Charger Hacking CTF',

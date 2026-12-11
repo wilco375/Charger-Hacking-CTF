@@ -308,7 +308,6 @@ export default {
   'end.realism': 'Alles in dit spel is fictief en vereenvoudigd. Test alleen systemen waarvoor je toestemming hebt.',
   'end.close': 'Sluiten',
   'end.again': 'Opnieuw spelen',
-  'end.link': 'Daag je collega\'s uit op',
   'end.share': 'Resultaat delen',
   'share.title': 'Deel je resultaat',
   'share.subtitle': 'Charger Hacking CTF',

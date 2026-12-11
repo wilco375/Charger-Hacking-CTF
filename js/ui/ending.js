@@ -4,7 +4,7 @@ import { store } from '../core/store.js';
 import { t, tm } from '../core/i18n.js';
 import { getMode, debriefRows } from '../game/difficulty.js';
 import { sound } from '../core/sound.js';
-import { openShareDialog, GAME_URL, GAME_HOST } from './shareCard.js';
+import { openShareDialog } from './shareCard.js';
 import { icon } from './icons.js';
 import { credit } from './credit.js';
 
@@ -49,9 +49,7 @@ function showResults(overlay) {
       stat(t('end.hints'), String(s.hintsUsed)),
       stat(t('end.shocks'), String(s.shocks))),
     h('div.results-share',
-      h('button.btn.btn-primary', { onclick: () => openShareDialog(store.state) }, h('span', { html: icon('share') }), t('end.share')),
-      h('p.results-link.muted.small', t('end.link'), ' ',
-        h('a', { href: GAME_URL, target: '_blank', rel: 'noopener' }, GAME_HOST))),
+      h('button.btn.btn-primary', { onclick: () => openShareDialog(store.state) }, h('span', { html: icon('share') }), t('end.share'))),
     h('h3', t('end.what')),
     h('p', t('end.story')),
     h('h3', t('end.chain')),

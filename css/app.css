@@ -260,8 +260,7 @@ body.flicker .app { animation: flicker 1.6s steps(1) forwards; }
 .results-table th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
 .results-table td:first-child { color: #ffb4b4; width: 24%; }
 .results-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-.results-share { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: -4px 0 6px; }
-.results-link { margin: 0; }
+.results-share { display: flex; justify-content: center; margin: -4px 0 6px; }
 .credit { margin: 22px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); }
 .credit a { color: var(--muted); text-decoration: underline; }
 .credit a:hover { color: var(--text); }
