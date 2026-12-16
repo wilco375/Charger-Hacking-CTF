@@ -49,6 +49,7 @@ const FEATURES = {
     jsonSession: true,       // session cookie = unsigned base64(JSON) instead of the bare UUID
     devConsole: true,        // DevTools has a Console tab (sandboxed JS) for atob()/btoa()
     pageOnlyBulk: true,      // UI can only act on the visible page; the API accepts scope "all"
+    strictUrl: true,         // a pasted OCPP endpoint is not forgiven: ws(s):// is a protocol error, /ocpp/… a 404
   },
 };
 

@@ -2,6 +2,7 @@
 // Shadow DOM documents (main frame + nested iframes) and page-script hookup.
 import { store } from '../core/store.js';
 import { getLang } from '../core/i18n.js';
+import { feature } from '../game/difficulty.js';
 import { handle, HOST } from '../csms/server.js';
 import { PAGE_SCRIPTS } from '../csms/pagescripts.js';
 
@@ -82,13 +83,22 @@ export function createEngine({ host, onLocation, onLog, onLoading, onOpenTab }) 
     await sleep(latency());
     const done = (patch) => { Object.assign(entry, patch, { pending: false, time: Math.round(performance.now() - entry.t0) }); onLog(entry, 'update'); };
 
+    // Players copy the charger's OCPP endpoint (wss://…) straight into the address bar. Quick and
+    // Standard forgive that and continue on https; Professional refuses it like a real browser.
+    // Any other scheme is refused in every mode: the server only speaks https, and the Secure
+    // session cookie is never sent elsewhere (that used to bounce a correct login back to /login).
+    const ws = url.protocol === 'ws:' || url.protocol === 'wss:';
+    if (!['http:', 'https:'].includes(url.protocol) && !(ws && !feature('strictUrl'))) {
+      done({ status: '(failed)', statusText: 'net::ERR_UNKNOWN_URL_SCHEME' });
+      return { error: 'scheme', url };
+    }
     if (url.hostname !== HOST) {
       done({ status: '(failed)', statusText: 'net::ERR_NAME_NOT_RESOLVED' });
       return { error: 'dns', url };
     }
-    if (url.protocol === 'http:') {
-      const loc = url.href.replace(/^http:/, 'https:');
-      entry.resHeaders = [['Location', loc], ['Non-Authoritative-Reason', 'HSTS']];
+    if (url.protocol !== 'https:') {
+      const loc = url.href.replace(/^[a-z]+:/, 'https:');
+      entry.resHeaders = [['Location', loc], ...(ws ? [] : [['Non-Authoritative-Reason', 'HSTS']])];
       done({ status: 307, statusText: 'Internal Redirect' });
       return { status: 307, headers: [['Location', loc]], body: '' };
     }
@@ -171,7 +181,7 @@ export function createEngine({ host, onLocation, onLog, onLoading, onOpenTab }) 
     frame.root.append(base, root);
 
     if (res.error) {
-      root.append(errorPage(res.url));
+      root.append(errorPage(res.url, res.error));
       return;
     }
     const type = (header(res, 'content-type') || '').split(';')[0];
@@ -294,18 +304,22 @@ export function createEngine({ host, onLocation, onLog, onLoading, onOpenTab }) 
     });
   }
 
-  function errorPage(url) {
+  function errorPage(url, kind = 'dns') {
     const nl = getLang() === 'nl';
     const div = document.createElement('div');
     div.style.cssText = 'padding:12vh 10vw;max-width:760px;color:#f1f3f4;font-family:system-ui,Segoe UI,Roboto,sans-serif';
     const host = url.hostname || url.href.replace(/^search:/, '');
     const search = url.protocol === 'search:';
+    const scheme = kind === 'scheme';
+    const proto = `${url.protocol}//`;
     div.innerHTML = `<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="1.4"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9.5 13.5h.01M14.5 13.5h.01M9.5 17.5c1.5-1.3 3.5-1.3 5 0"/></svg>
       <h1 style="font-size:24px;font-weight:500;margin:22px 0 14px">${search ? (nl ? 'Geen internet' : 'No internet') : (nl ? 'Kan deze site niet bereiken' : 'This site can’t be reached')}</h1>
       <p style="color:#c4c7cc;line-height:1.6">${search
     ? (nl ? 'Dit labnetwerk heeft geen verbinding met internet. Alleen interne servers zijn bereikbaar.' : 'This lab network has no connection to the internet. Only internal servers can be reached.')
-    : (nl ? `Het IP-adres van de server van <b>${host}</b> kan niet worden gevonden.` : `<b>${host}</b>’s server IP address could not be found.`)}</p>
-      <p style="color:#c4c7cc;font-size:13px;margin-top:22px">${search ? 'ERR_INTERNET_DISCONNECTED' : 'DNS_PROBE_FINISHED_NXDOMAIN'}</p>`;
+    : scheme
+      ? (nl ? `Deze browser kan geen <b>${proto}</b>-adressen openen: het protocol wordt niet ondersteund.` : `This browser cannot open <b>${proto}</b> addresses: the protocol is not supported.`)
+      : (nl ? `Het IP-adres van de server van <b>${host}</b> kan niet worden gevonden.` : `<b>${host}</b>’s server IP address could not be found.`)}</p>
+      <p style="color:#c4c7cc;font-size:13px;margin-top:22px">${search ? 'ERR_INTERNET_DISCONNECTED' : scheme ? 'ERR_UNKNOWN_URL_SCHEME' : 'DNS_PROBE_FINISHED_NXDOMAIN'}</p>`;
     return div;
   }
 

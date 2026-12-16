@@ -101,6 +101,9 @@ export async function handle(req) {
 
   // ---- pages ----
   if (path === '/' && method === 'GET') return redirect(user ? '/dashboard' : '/login');
+  // The charger's OCPP endpoint (wss://…/ocpp/<id>) pasted into the address bar: Quick and Standard
+  // send the player on to the portal, Professional leaves it a 404.
+  if ((path === '/ocpp' || path.startsWith('/ocpp/')) && method === 'GET' && !feature('strictUrl')) return redirect(user ? '/dashboard' : '/login');
 
   if (path === '/login') {
     if (method === 'GET') return user ? redirect('/dashboard') : out(200, P.loginPage({ lang }));
